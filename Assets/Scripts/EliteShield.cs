@@ -28,7 +28,6 @@ public class EliteShield : MonoBehaviour
             }
         }
 
-        // Standard bullets: destroy the bullet, do NOT touch the elite enemy!
-        Destroy(collision.gameObject);
+                Destroy(collision.gameObject);
     }
 }

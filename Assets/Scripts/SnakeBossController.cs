@@ -8,12 +8,15 @@ public class SnakeBossController : MonoBehaviour
     public float segmentSpacing = 0.8f;
     public float moveSpeed = 4f;
 
+    [Header("Victory / Node Settings")]
+    [SerializeField] private string bossNodeId = "Kether";
+    [SerializeField] private bool isDaatUnlocked = false;
+
     private List<SnakeSegment> activeSegments = new List<SnakeSegment>();
 
-    // Wandering variables
-    private Vector2 currentWanderTarget;
+        private Vector2 currentWanderTarget;
     private float wanderTimer = 0f;
-    private float wanderInterval = 3f; // Picks a new direction every 3 seconds
+    private float wanderInterval = 3f;     private bool defeatReported = false;
 
     void Start()
     {
@@ -36,7 +39,7 @@ public class SnakeBossController : MonoBehaviour
             GameObject segObj = Instantiate(segmentPrefab, spawnPos, Quaternion.identity);
 
             SnakeSegment segment = segObj.GetComponent<SnakeSegment>();
-            segment.segmentIndex = i;
+            segment.SetSegmentIndex(i);
             segment.bossController = this;
 
             activeSegments.Add(segment);
@@ -45,8 +48,7 @@ public class SnakeBossController : MonoBehaviour
 
     void PickNewWanderTarget()
     {
-        // Pick a random point within the screen bounds (or wider arena bounds)
-        Vector2 randomViewport = new Vector2(Random.Range(0.1f, 0.9f), Random.Range(0.1f, 0.9f));
+                Vector2 randomViewport = new Vector2(Random.Range(0.1f, 0.9f), Random.Range(0.1f, 0.9f));
         currentWanderTarget = Camera.main.ViewportToWorldPoint(randomViewport);
     }
 
@@ -56,20 +58,17 @@ public class SnakeBossController : MonoBehaviour
 
         Transform headTransform = activeSegments[0].transform;
 
-        // Update wander timer to pick a new destination periodically
-        wanderTimer += Time.deltaTime;
+                wanderTimer += Time.deltaTime;
         if (wanderTimer >= wanderInterval || Vector2.Distance(headTransform.position, currentWanderTarget) < 1f)
         {
             PickNewWanderTarget();
             wanderTimer = 0f;
         }
 
-        // Move toward the random wander target
-        Vector2 direction = (currentWanderTarget - (Vector2)headTransform.position).normalized;
+                Vector2 direction = (currentWanderTarget - (Vector2)headTransform.position).normalized;
         headTransform.position += (Vector3)(direction * moveSpeed * Time.deltaTime);
 
-        // Smoothly rotate head to face movement direction
-        float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+                float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
         Quaternion targetRotation = Quaternion.Euler(0, 0, targetAngle);
         headTransform.rotation = Quaternion.RotateTowards(headTransform.rotation, targetRotation, 180f * Time.deltaTime);
     }
@@ -110,8 +109,7 @@ public class SnakeBossController : MonoBehaviour
             Vector3 newHeadPos = Camera.main.ViewportToWorldPoint(viewportPosition + moveAdjustment);
             Vector3 wrapOffset = newHeadPos - oldHeadPos;
 
-            // Also shift the wander target so the head doesn't snap backward trying to reach an old point
-            currentWanderTarget += (Vector2)wrapOffset;
+                        currentWanderTarget += (Vector2)wrapOffset;
 
             for (int i = 0; i < activeSegments.Count; i++)
             {
@@ -126,6 +124,7 @@ public class SnakeBossController : MonoBehaviour
     public void OnSegmentDestroyed(SnakeSegment destroyedSegment)
     {
         int index = activeSegments.IndexOf(destroyedSegment);
+
         if (index != -1)
         {
             activeSegments.RemoveAt(index);
@@ -134,21 +133,21 @@ public class SnakeBossController : MonoBehaviour
             {
                 if (activeSegments[i] != null)
                 {
-                    activeSegments[i].segmentIndex = i;
+                    activeSegments[i].SetSegmentIndex(i);
                 }
             }
         }
 
-        if (activeSegments.Count == 0)
+                if (activeSegments.Count == 0 && !defeatReported)
         {
-            Debug.Log("Kether Defeated!");
+            defeatReported = true;
 
-            if (MapManager.Instance != null)
-            {
-                MapManager.Instance.CompleteCurrentNode();
-            }
+            Debug.Log($"{bossNodeId} Defeated!");
 
-            GameManager gm = FindFirstObjectByType<GameManager>();
+            GameManager gm = GameManager.Instance != null
+                ? GameManager.Instance
+                : FindFirstObjectByType<GameManager>();
+
             if (gm != null)
             {
                 gm.NotifyEnemyDefeated();

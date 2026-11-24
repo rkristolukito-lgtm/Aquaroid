@@ -8,8 +8,7 @@ public class MapNode
 {
     public string nodeName;
     public NodeType type;
-    public int sephiraNumber; // 10 down to 1 (or 0 for Da'at)
-    
+    public int sephiraNumber;     
     [System.NonSerialized] 
     public List<MapNode> connectedNextNodes = new List<MapNode>();
     
@@ -28,13 +27,11 @@ public class MapManager : MonoBehaviour
     [System.NonSerialized]
     public MapNode currentNode;
 
-    // Track the sequence of Sephirot numbers visited in this run
-    public List<int> visitedPath = new List<int>();
+        public List<int> visitedPath = new List<int>();
     
     public bool daatUnlocked = false;
 
-    // Static flag so it survives scene loads and forces generation to unlock everything for testing
-    public static bool debugUnlockAllPending = false;
+        public static bool debugUnlockAllPending = false;
 
     void Awake()
     {
@@ -59,8 +56,7 @@ public class MapManager : MonoBehaviour
         allNodes.Clear();
         visitedPath.Clear();
 
-        // 1. Create nodes with their corresponding Sephirot numbers
-        MapNode malkuth   = new MapNode { nodeName = "10. Malkuth", type = NodeType.Malkhut, sephiraNumber = 10, isUnlocked = true, uiPosition = new Vector2(0, -360) };
+                MapNode malkuth   = new MapNode { nodeName = "10. Malkuth", type = NodeType.Malkhut, sephiraNumber = 10, isUnlocked = true, uiPosition = new Vector2(0, -360) };
         MapNode yesod     = new MapNode { nodeName = "9. Yesod",    type = NodeType.Yesod,   sephiraNumber = 9,  isUnlocked = false, uiPosition = new Vector2(0, -280) };
         MapNode hod       = new MapNode { nodeName = "8. Hod",      type = NodeType.HodNezach, sephiraNumber = 8, uiPosition = new Vector2(-140, -180) };
         MapNode netzach   = new MapNode { nodeName = "7. Netzach",  type = NodeType.HodNezach, sephiraNumber = 7, uiPosition = new Vector2(140, -180) };
@@ -68,15 +64,13 @@ public class MapManager : MonoBehaviour
         MapNode geburah   = new MapNode { nodeName = "5. Geburah",  type = NodeType.GevurahHesed, sephiraNumber = 5, uiPosition = new Vector2(-140, 20) };
         MapNode chesed    = new MapNode { nodeName = "4. Chesed",   type = NodeType.GevurahHesed, sephiraNumber = 4, uiPosition = new Vector2(140, 20) };
         
-        // Secret Abyss Node (0)
-        MapNode daat      = new MapNode { nodeName = "11. Da'at (Abyss)", type = NodeType.DaatSecret, sephiraNumber = 0, uiPosition = new Vector2(0, 120) };
+                MapNode daat      = new MapNode { nodeName = "11. Da'at (Abyss)", type = NodeType.DaatSecret, sephiraNumber = 0, uiPosition = new Vector2(0, 120) };
         
         MapNode binah     = new MapNode { nodeName = "3. Binah",    type = NodeType.BinahHochmah, sephiraNumber = 3, uiPosition = new Vector2(-140, 220) };
         MapNode chokhmah  = new MapNode { nodeName = "2. Chokhmah", type = NodeType.BinahHochmah, sephiraNumber = 2, uiPosition = new Vector2(140, 220) };
         MapNode kether    = new MapNode { nodeName = "1. Kether",   type = NodeType.Keter,   sephiraNumber = 1, uiPosition = new Vector2(0, 320) };
 
-        // 2. Link Pathworking (Zig-zag lightning flash path)
-        malkuth.connectedNextNodes.Add(yesod);
+                malkuth.connectedNextNodes.Add(yesod);
         
         yesod.connectedNextNodes.Add(hod);
         yesod.connectedNextNodes.Add(netzach);
@@ -100,8 +94,7 @@ public class MapManager : MonoBehaviour
 
         chokhmah.connectedNextNodes.Add(kether);
 
-        // Secret Abyss route if unlocked via the exact lightning path or debug flag
-        if (daatUnlocked || debugUnlockAllPending)
+                if (daatUnlocked || debugUnlockAllPending)
         {
             if (!kether.connectedNextNodes.Contains(daat))
             {
@@ -111,8 +104,7 @@ public class MapManager : MonoBehaviour
 
         allNodes.AddRange(new MapNode[] { malkuth, yesod, hod, netzach, tiphareth, geburah, chesed, daat, binah, chokhmah, kether });
         
-        // 3. Handle Debug Unlock vs Normal Start State
-        if (debugUnlockAllPending)
+                if (debugUnlockAllPending)
         {
             daatUnlocked = true;
             foreach (var node in allNodes)
@@ -124,21 +116,18 @@ public class MapManager : MonoBehaviour
         }
         else
         {
-            // Leave currentNode null at the start so Malkuth is green/selectable instead of yellow
-            currentNode = null; 
+                        currentNode = null; 
         }
     }
 
     public void SelectNode(MapNode nextNode)
     {
-        // Prevent re-entering already completed (blue) nodes unless debugging
-        if (nextNode.isCompleted && !debugUnlockAllPending)
+                if (nextNode.isCompleted && !debugUnlockAllPending)
         {
             return;
         }
 
-        // If debug unlock is active or it's the start of a normal run picking Malkuth
-        if (debugUnlockAllPending || (currentNode == null && nextNode.isUnlocked))
+                if (debugUnlockAllPending || (currentNode == null && nextNode.isUnlocked))
         {
             currentNode = nextNode;
             visitedPath.Add(nextNode.sephiraNumber);
@@ -146,8 +135,7 @@ public class MapManager : MonoBehaviour
             return;
         }
 
-        // Standard movement logic for subsequent nodes
-        if (currentNode != null && (currentNode.connectedNextNodes.Contains(nextNode) || nextNode.isUnlocked))
+                if (currentNode != null && (currentNode.connectedNextNodes.Contains(nextNode) || nextNode.isUnlocked))
         {
             currentNode = nextNode;
             visitedPath.Add(nextNode.sephiraNumber); 
@@ -155,25 +143,20 @@ public class MapManager : MonoBehaviour
         }
     }
 
-    // Call this when all enemies are cleared in a combat room
-    public void CompleteCurrentNode()
+        public void CompleteCurrentNode()
     {
         if (currentNode != null)
         {
             currentNode.isCompleted = true;
-            currentNode.isUnlocked = false; // Lock the completed node
-
-            // Automatically unlock all connected next nodes so the player can progress
-            foreach (var nextNode in currentNode.connectedNextNodes)
+            currentNode.isUnlocked = false; 
+                        foreach (var nextNode in currentNode.connectedNextNodes)
             {
-                if (!nextNode.isCompleted) // Only unlock nodes that haven't been beaten yet
-                {
+                if (!nextNode.isCompleted)                 {
                     nextNode.isUnlocked = true;
                 }
             }
 
-            // When Kether (1) is completed, check if the player followed 10 -> 1 in order
-            if (currentNode.type == NodeType.Keter || currentNode.sephiraNumber == 1)
+                        if (currentNode.type == NodeType.Keter || currentNode.sephiraNumber == 1)
             {
                 if (CheckLightningPathCondition())
                 {

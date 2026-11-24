@@ -8,8 +8,7 @@ public class BulletInventory : MonoBehaviour
     public static BulletInventory Instance;
 
     [Header("The Fixed 6-Slot Chamber")]
-    // This array holds the exact 6 bullets currently loaded in your gun
-    public BulletData[] chamberSlots = new BulletData[6]; 
+        public BulletData[] chamberSlots = new BulletData[6]; 
     
     [Header("Reload State")]
     public bool isReloading = false;
@@ -30,8 +29,7 @@ public class BulletInventory : MonoBehaviour
 
     void InitializeDefaultChamber()
     {
-        // Populate with starter bullets if empty in Inspector
-        for (int i = 0; i < chamberSlots.Length; i++)
+                for (int i = 0; i < chamberSlots.Length; i++)
         {
             if (chamberSlots[i].bulletPrefab == null)
             {
@@ -40,8 +38,7 @@ public class BulletInventory : MonoBehaviour
         }
     }
 
-    // Fetches the next bullet from the chamber sequence
-    public bool GetNextBullet(out BulletData firedBullet)
+        public bool GetNextBullet(out BulletData firedBullet)
     {
         if (isReloading || currentShotIndex >= chamberSlots.Length)
         {
@@ -53,23 +50,20 @@ public class BulletInventory : MonoBehaviour
         firedBullet = chamberSlots[currentShotIndex];
         currentShotIndex++;
         
-        // If the 6th shot is fired, automatically trigger the reload/shuffle
-        if (currentShotIndex >= chamberSlots.Length)
+                if (currentShotIndex >= chamberSlots.Length)
         {
             StartCoroutine(ShuffleAndReloadRoutine());
         }
         return true;
     }
 
-    // 2-second reload that shuffles the EXISTING 6 bullets into a new random order
-    IEnumerator ShuffleAndReloadRoutine()
+        IEnumerator ShuffleAndReloadRoutine()
     {
         isReloading = true;
         Debug.Log("Reloading: Spinning the chamber...");
         yield return new WaitForSeconds(reloadDuration);
 
-        // Fisher-Yates shuffle algorithm to randomize order of the current 6 bullets
-        for (int i = chamberSlots.Length - 1; i > 0; i--)
+                for (int i = chamberSlots.Length - 1; i > 0; i--)
         {
             int randomIndex = Random.Range(0, i + 1);
             BulletData temp = chamberSlots[i];
@@ -82,8 +76,7 @@ public class BulletInventory : MonoBehaviour
         Debug.Log("Chamber spun! New bullet order locked in.");
     }
 
-    // Method used at shops or map rewards to swap a bullet in your chamber
-    public void SwapBulletInSlot(int slotIndex, BulletData newBullet)
+        public void SwapBulletInSlot(int slotIndex, BulletData newBullet)
     {
         if (slotIndex >= 0 && slotIndex < chamberSlots.Length)
         {
@@ -101,8 +94,7 @@ public class BulletInventory : MonoBehaviour
         isReloading = false;
         currentShotIndex = 0;
         
-        // Reinitialize the chamber with 6 standard bullets (or your starting loadout)
-        chamberSlots = new BulletData[6];
+                chamberSlots = new BulletData[6];
         for (int i = 0; i < 6; i++)
         {
             chamberSlots[i] = new BulletData
@@ -115,21 +107,17 @@ public class BulletInventory : MonoBehaviour
     }
     void OnEnable()
     {
-        // Listen to scene load events
-        SceneManager.sceneLoaded += OnSceneLoaded;
+                SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     void OnDisable()
     {
-        // Clean up listener
-        SceneManager.sceneLoaded -= OnSceneLoaded;
+                SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Automatically reset the shot index to the first bullet when entering any new level/room scene
-        // (Ensures you start every combat node with a fresh chamber index without wiping your custom bullet inventory)
-        currentShotIndex = 0;
+                        currentShotIndex = 0;
         isReloading = false;
         Debug.Log("New level entered: Chamber shot index reset to 0.");
     }

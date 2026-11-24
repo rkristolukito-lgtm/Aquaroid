@@ -5,16 +5,18 @@ using UnityEngine;
 public class MidTierEnemy : MonoBehaviour
 {
     [Header("Stats & Movement Physics")]
-    public int health = 2; // Takes 2 hits to defeat
-    public float passiveDriftSpeed = 3f; 
+    public int health = 2;     public float passiveDriftSpeed = 3f;
     public float ramSpeed = 10f;
     public float ramTriggerDistance = 6f;
     public float ramCooldown = 3f;
 
     [Header("Visuals & Effects")]
-    public Color damagedColor = Color.red; 
+    public Color damagedColor = Color.red;
     public ParticleSystem destroyedParticles;
     public GameManager gameManager;
+    [Header("Damage Protection")]
+    [SerializeField] private float hitInvulnerabilityDuration = 0.1f;
+    private float lastHitTime = -999f;
 
     private Transform player;
     private Rigidbody2D rb;
@@ -95,7 +97,7 @@ public class MidTierEnemy : MonoBehaviour
     IEnumerator ExecuteRamAttack()
     {
         isRamming = true;
-        
+
         if (player != null)
         {
             cachedRamDirection = ((Vector2)player.position - (Vector2)transform.position).normalized;
@@ -108,13 +110,12 @@ public class MidTierEnemy : MonoBehaviour
         yield return new WaitForSeconds(0.8f);
 
         isRamming = false;
-        ramTimer = ramCooldown; 
-        
+        ramTimer = ramCooldown;
+
         rb.linearVelocity = cachedRamDirection * passiveDriftSpeed;
     }
 
-    // Catches Trigger objects like Bullets
-    private void OnTriggerEnter2D(Collider2D collision)
+        private void OnTriggerEnter2D(Collider2D collision)
     {
         if (isDead) return;
 
@@ -125,8 +126,7 @@ public class MidTierEnemy : MonoBehaviour
         }
     }
 
-    // Catches Physical collisions like the Player
-    private void OnCollisionEnter2D(Collision2D collision)
+        private void OnCollisionEnter2D(Collision2D collision)
     {
         if (isDead) return;
 
@@ -145,8 +145,9 @@ public class MidTierEnemy : MonoBehaviour
 
     public void TakeDamage(int damageAmount)
     {
-        if (isDead) return;
+        if (isDead || Time.time < lastHitTime + hitInvulnerabilityDuration) return;
 
+        lastHitTime = Time.time;
         health -= damageAmount;
         Debug.Log($"Mid-tier enemy took damage. Remaining health: {health}");
 
@@ -168,7 +169,7 @@ public class MidTierEnemy : MonoBehaviour
 
         if (gameManager != null)
         {
-            gameManager.enemyCount--; 
+            gameManager.enemyCount--;
             Debug.Log($"Mid-tier enemy destroyed. Remaining enemies: {gameManager.enemyCount}");
 
             if (gameManager.enemyCount <= 0)
@@ -181,7 +182,7 @@ public class MidTierEnemy : MonoBehaviour
         {
             Instantiate(destroyedParticles, transform.position, Quaternion.identity);
         }
-        
+
         Destroy(gameObject);
     }
 }

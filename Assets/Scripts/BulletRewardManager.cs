@@ -59,8 +59,7 @@ public class BulletRewardManager : MonoBehaviour
 
     BulletData GetRandomBulletData()
     {
-        // Exclude Standard bullets from rewards
-        BulletType[] specialTypes = { BulletType.Splitter, BulletType.Shockwave, BulletType.Explosive };
+                BulletType[] specialTypes = { BulletType.Splitter, BulletType.Shockwave, BulletType.Explosive };
         BulletType chosenType = specialTypes[Random.Range(0, specialTypes.Length)];
 
         GameObject assignedPrefab = null;

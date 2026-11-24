@@ -18,12 +18,10 @@ public class Enemy : MonoBehaviour
 
     [Header("Facing Settings")]
     public float turnSpeed = 360f;
-    public float angleOffset = -90f; // -90f if sprite nose faces +Y (up), 0f if +X (right)
-
+    public float angleOffset = -90f; 
     void Start()
     {
-        // Find the player safely
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+                GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
             player = playerObj.transform;
@@ -31,8 +29,7 @@ public class Enemy : MonoBehaviour
 
         timeBtwShots = startTimeBtwShots;
 
-        // Automatically find the GameManager if it's not assigned yet
-        if (gameManager == null)
+                if (gameManager == null)
         {
             gameManager = FindFirstObjectByType<GameManager>();
         }
@@ -40,13 +37,11 @@ public class Enemy : MonoBehaviour
 
     void Update()
     {
-        // If the player has been destroyed (died), stop running the enemy AI
-        if (player == null) return;
+                if (player == null) return;
 
         FacePlayer();
 
-        // --- MOVEMENT CODE ---
-        if (Vector2.Distance(transform.position, player.position) > stoppingDistance)
+                if (Vector2.Distance(transform.position, player.position) > stoppingDistance)
         {
             transform.position = Vector2.MoveTowards(transform.position, player.position, speed * Time.deltaTime);
         }
@@ -59,8 +54,7 @@ public class Enemy : MonoBehaviour
             transform.position = Vector2.MoveTowards(transform.position, player.position, -speed * Time.deltaTime);
         }
 
-        // --- SHOOTING CODE ---
-        if (timeBtwShots <= 0)
+                if (timeBtwShots <= 0)
         {
             Instantiate(projectile, transform.position, transform.rotation);
             timeBtwShots = startTimeBtwShots;
@@ -86,8 +80,7 @@ public class Enemy : MonoBehaviour
         if (collision.CompareTag("Bullet"))
         {
             Destroy(collision.gameObject);
-            Die(); // Use shared death logic
-        }
+            Die();         }
     }
 
     public void TakeDamage(int damage)
@@ -101,11 +94,9 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    // Public method so Explosive bullets (or other systems) can cleanly kill the enemy and update the count
-    public void Die()
+        public void Die()
     {
-        if (isDead) return; // Prevent double-counting if multiple bullets hit on the exact same frame
-        isDead = true;
+        if (isDead) return;         isDead = true;
 
         if (gameManager != null)
         {

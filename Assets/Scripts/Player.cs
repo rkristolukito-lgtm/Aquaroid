@@ -15,13 +15,17 @@ public class Player : MonoBehaviour
     public Rigidbody2D bulletPrefab;
     public ParticleSystem destroyedParticles;
 
+    [Header("Invulnerability Blink")]
+    [SerializeField] private float blinkInterval = 0.08f;
+
     [Header("Firing Cooldown")]
     private float fireCooldown = 0.35f;
     private float lastFireTime = 0f;
 
     private Rigidbody2D rb;
-    private InputSystem_Actions inputActions; // Matches your asset's generated class name
-
+    private SpriteRenderer spriteRenderer;
+    private Coroutine blinkCoroutine;
+    private InputSystem_Actions inputActions; 
     private bool alive = true;
     private Vector2 moveInput;
 
@@ -35,28 +39,31 @@ public class Player : MonoBehaviour
 
     void OnEnable()
     {
-        inputActions.Player.Enable(); // Uses the "Player" action map from your JSON[cite: 9]
-    }
+        inputActions.Player.Enable();     }
 
     void OnDisable()
     {
         inputActions.Player.Disable();
+        StopBlink(true);
     }
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
     }
 
     void Update()
     {
         if (!alive) return;
 
-        // Reads movement from WASD or Arrow Keys simultaneously without ghosting limits[cite: 9]
-        moveInput = inputActions.Player.Move.ReadValue<Vector2>();
+                moveInput = inputActions.Player.Move.ReadValue<Vector2>();
 
-        // Check if Attack/Shoot is pressed
-        if (inputActions.Player.Attack.IsPressed())
+                if (inputActions.Player.Attack.IsPressed())
         {
             HandleShooting();
         }
@@ -68,30 +75,24 @@ public class Player : MonoBehaviour
 
         if (moveInput.sqrMagnitude > 0.01f)
         {
-            // Move the ship directly in the direction of the joystick[cite: 9]
-            Vector2 movement = new Vector2(moveInput.x, moveInput.y);
+                        Vector2 movement = new Vector2(moveInput.x, moveInput.y);
             rb.AddForce(movement * acceleration);
             rb.linearVelocity = Vector2.ClampMagnitude(rb.linearVelocity, maxSpeed);
 
-            // Rotate the ship to face the direction you are moving[cite: 9]
-            float angle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg - 90f;
+                        float angle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg - 90f;
             transform.rotation = Quaternion.Euler(0, 0, angle);
         }
     }
 
     void HandleShooting()
     {
-        // Check if enough time has passed since the last shot
-        if (Time.time < lastFireTime + fireCooldown) return;
+                if (Time.time < lastFireTime + fireCooldown) return;
 
-        // Pull the next bullet from the 6-slot chamber inventory
-        BulletData nextBulletData;
+                BulletData nextBulletData;
         if (BulletInventory.Instance != null && BulletInventory.Instance.GetNextBullet(out nextBulletData))
         {
-            lastFireTime = Time.time; // Record the time we fired
-
-            // Instantiate the specific bullet type's prefab
-            GameObject prefabToSpawn = nextBulletData.bulletPrefab != null ? nextBulletData.bulletPrefab : bulletPrefab.gameObject;
+            lastFireTime = Time.time; 
+                        GameObject prefabToSpawn = nextBulletData.bulletPrefab != null ? nextBulletData.bulletPrefab : bulletPrefab.gameObject;
             
             Rigidbody2D bullet = Instantiate(prefabToSpawn.GetComponent<Rigidbody2D>(), BulletSpawn.position, Quaternion.identity);
             Vector2 shipVelocity = rb.linearVelocity;
@@ -101,8 +102,7 @@ public class Player : MonoBehaviour
             bullet.linearVelocity = shipDirection * shipSpeed;
             bullet.AddForce(bulletSpeed * transform.up, ForceMode2D.Impulse);
 
-            // Configure bullet behavior type if script exists
-            BulletBehavior behavior = bullet.GetComponent<BulletBehavior>();
+                        BulletBehavior behavior = bullet.GetComponent<BulletBehavior>();
             if (behavior != null)
             {
                 behavior.type = nextBulletData.type;
@@ -110,12 +110,43 @@ public class Player : MonoBehaviour
         }
     }
 
+    private IEnumerator BlinkDuringInvulnerability(float duration)
+    {
+        if (spriteRenderer == null) yield break;
+
+        float elapsed = 0f;
+        float interval = Mathf.Max(0.02f, blinkInterval);
+
+        while (elapsed < duration)
+        {
+            spriteRenderer.enabled = !spriteRenderer.enabled;
+            yield return new WaitForSeconds(interval);
+            elapsed += interval;
+        }
+
+        spriteRenderer.enabled = true;
+        blinkCoroutine = null;
+    }
+
+    private void StopBlink(bool restoreVisible)
+    {
+        if (blinkCoroutine != null)
+        {
+            StopCoroutine(blinkCoroutine);
+            blinkCoroutine = null;
+        }
+
+        if (restoreVisible && spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Asteroid") || collision.CompareTag("Projectile") || collision.CompareTag("Enemy"))
         {
-            // If we are still in invulnerability cooldown after a hit, ignore
-            if (Time.time < lastDamageTime + damageCooldown) return;
+                        if (Time.time < lastDamageTime + damageCooldown) return;
 
             GameManager gameManager = FindAnyObjectByType<GameManager>();
             if (gameManager != null)
@@ -123,17 +154,21 @@ public class Player : MonoBehaviour
                 lastDamageTime = Time.time;
                 gameManager.LoseLife();
 
-                // Optional: Play a hit particle effect without destroying the ship
-                if (destroyedParticles != null)
+                                if (destroyedParticles != null)
                 {
                     Instantiate(destroyedParticles, transform.position, Quaternion.identity);
                 }
 
-                // If health hits 0, GameManager will trigger GameOver, so we can destroy the ship then
-                if (gameManager.playerLives <= 0)
+                                if (gameManager.playerLives <= 0)
                 {
                     alive = false;
+                    StopBlink(false);
                     Destroy(gameObject);
+                }
+                else
+                {
+                    StopBlink(true);
+                    blinkCoroutine = StartCoroutine(BlinkDuringInvulnerability(damageCooldown));
                 }
             }
         }

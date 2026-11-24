@@ -2,33 +2,65 @@ using UnityEngine;
 
 public class BossProjectile : MonoBehaviour
 {
+    [SerializeField] private float speed = 8f;
+    [SerializeField] private float lifetime = 2f;
+
     private Rigidbody2D rb;
     private Vector2 lastVelocity;
+    private bool launched;
 
-    void Start()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        Destroy(gameObject, 4f); // Auto cleanup after 4 seconds
     }
 
-    void Update()
+    private void Start()
     {
-        lastVelocity = rb.linearVelocity;
+        Destroy(gameObject, lifetime);
+
+        if (!launched)
+        {
+            Launch(transform.up);
+        }
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    public void Launch(Vector2 direction)
     {
-        // Reflect velocity cleanly off walls
+        launched = true;
+        if (rb == null)
+        {
+            rb = GetComponent<Rigidbody2D>();
+        }
+
+        Vector2 dir = direction.sqrMagnitude > 0.0001f ? direction.normalized : (Vector2)transform.up;
+        if (rb != null)
+        {
+            rb.linearVelocity = dir * speed;
+            lastVelocity = rb.linearVelocity;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (rb != null)
+        {
+            lastVelocity = rb.linearVelocity;
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
         if (collision.gameObject.CompareTag("Wall") || collision.gameObject.layer == LayerMask.NameToLayer("Walls"))
         {
             Vector2 normal = collision.contacts[0].normal;
             Vector2 reflected = Vector2.Reflect(lastVelocity, normal);
-            rb.linearVelocity = reflected;
+            if (rb != null)
+            {
+                rb.linearVelocity = reflected;
+            }
         }
         else if (collision.gameObject.CompareTag("Player"))
         {
-            // Deal damage to player and destroy bullet
-            // collision.gameObject.GetComponent<PlayerController>()?.TakeDamage();
             Destroy(gameObject);
         }
     }

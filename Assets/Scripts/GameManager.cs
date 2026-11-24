@@ -7,8 +7,8 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     [Header("Enemy Tracking")]
-    public int enemyCount = 0;   
-    public int totalEnemiesToSpawn = 6; 
+    public int enemyCount = 0;
+    public int totalEnemiesToSpawn = 6;
     private bool levelFinished = false;
 
     [Header("Player Lives")]
@@ -16,16 +16,25 @@ public class GameManager : MonoBehaviour
     public int maxLives = 10;
 
     [Header("References")]
-    public BulletRewardManager rewardManager; 
-    public GameObject gameOverPanel; 
+    public BulletRewardManager rewardManager;
+    public GameObject gameOverPanel;
+
+    [Header("Da'at & Victory Panels")]
+    public GameObject ketherVictoryPanel;
+    public GameObject daatVictoryPanel;
+    public GameObject daatGameOverPanel;
+
+    [Header("Da'at Detection")]
+    public bool forceDaatMode = false;
+    [SerializeField] private bool treatActiveSceneAsDaatIfNamedDaat = true;
 
     void Awake()
     {
-        if (Instance == null) 
+        if (Instance == null)
         {
             Instance = this;
         }
-        else 
+        else
         {
             Destroy(gameObject);
         }
@@ -33,57 +42,94 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        if (gameOverPanel != null) 
-        {
-            gameOverPanel.SetActive(false);
-        }
-        
-        levelFinished = false;
-        playerLives = maxLives; // Reset lives to 10 at the start of every level/room
+        SetAllEndPanelsActive(false);
 
-        // Dynamically find how many enemies the spawner created for this specific level
+        levelFinished = false;
+        playerLives = maxLives;
+
+        if (IsInDaat())
+        {
+            DisableRewardManager();
+        }
+
         CombatEnemySpawner spawner = FindFirstObjectByType<CombatEnemySpawner>();
         if (spawner != null)
         {
-            // If you want enemyCount to match the exact roster size generated:
-            // (Note: Since enemies spawn staggered over time, we look at the target count or list size)
-            enemyCount = spawner.targetEnemyCount; 
+            enemyCount = spawner.targetEnemyCount;
         }
         else
         {
-            enemyCount = 6; // Fallback default
+            enemyCount = 6;
         }
-        
-        Debug.Log($"GameManager initialized. Enemy target set to: {enemyCount}. Lives reset to: {playerLives}");
+
+        Debug.Log($"GameManager initialized. Enemy target set to: {enemyCount}. Lives reset to: {playerLives} (IsInDaat={IsInDaat()})");
     }
 
-    // Call this from your Enemy script when its HP hits 0
     public void NotifyEnemyDefeated()
     {
         if (levelFinished) return;
+
+        enemyCount = Mathf.Max(0, enemyCount - 1);
+
+        Debug.Log($"Enemy defeated! Remaining: {enemyCount}");
+
+        if (enemyCount > 0)
+            return;
+
         levelFinished = true;
 
-        // Mark the current Sephirot node as completed/unlocked on the map
         if (MapManager.Instance != null)
         {
             MapManager.Instance.CompleteCurrentNode();
         }
 
-        Debug.Log("Room cleared! Opening reward screen.");
-        
-        // Open your bullet reward manager or fallback to map scene
-        BulletRewardManager rewardManager = FindFirstObjectByType<BulletRewardManager>();
-        if (rewardManager != null)
+        if (IsInDaat())
         {
-            rewardManager.OpenRewardScreen();
+            DisableRewardManager();
+
+            if (gameOverPanel != null)
+                gameOverPanel.SetActive(false);
+
+            ShowDaatVictory();
+            return;
+        }
+
+        Debug.Log("Room cleared! Opening reward screen.");
+
+        
+        if (IsInKether())
+        {
+            DisableRewardManager();
+            if (ketherVictoryPanel != null)
+                ketherVictoryPanel.SetActive(true);
+
+            Debug.Log("Kether defeated! Showing Kether victory screen.");
+            return;
+        }
+
+        Debug.Log("Room cleared! Opening reward screen.");
+
+        BulletRewardManager activeRewardManager =
+            rewardManager != null
+                ? rewardManager
+                : FindFirstObjectByType<BulletRewardManager>();
+
+        if (activeRewardManager != null)
+        {
+            activeRewardManager.OpenRewardScreen();
         }
         else
         {
             SceneManager.LoadScene("KabbalahMapScene");
         }
     }
+    public void SetEnemyCount(int count)
+    {
+        enemyCount = count;
 
-    // Call this from your player script when taking damage
+        Debug.Log($"Enemy count initialized: {enemyCount}");
+    }
+
     public void LoseLife()
     {
         if (levelFinished) return;
@@ -104,19 +150,163 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator HandlePlayerDeath()
     {
-        Debug.Log("Player Died - Showing Game Over Screen");
-        levelFinished = true; 
+        levelFinished = true;
 
-        if (gameOverPanel != null)
+        if (IsInDaat())
         {
-            gameOverPanel.SetActive(true);
+            DisableRewardManager();
+
+            if (gameOverPanel != null)
+            {
+                gameOverPanel.SetActive(false);
+            }
+
+            Debug.Log("Player Died in Da'at - Showing Da'at Game Over Screen");
+            if (daatGameOverPanel != null)
+            {
+                daatGameOverPanel.SetActive(true);
+            }
+            else
+            {
+                RestartGame();
+            }
         }
         else
         {
-            RestartGame();
+            if (daatGameOverPanel != null)
+            {
+                daatGameOverPanel.SetActive(false);
+            }
+
+            Debug.Log("Player Died - Showing Game Over Screen");
+            if (gameOverPanel != null)
+            {
+                gameOverPanel.SetActive(true);
+            }
+            else
+            {
+                RestartGame();
+            }
         }
-        
+
         yield return null;
+    }
+
+    private void DisableRewardManager()
+    {
+        if (rewardManager != null)
+        {
+            rewardManager.gameObject.SetActive(false);
+        }
+
+        BulletRewardManager foundRewardManager = FindFirstObjectByType<BulletRewardManager>();
+        if (foundRewardManager != null)
+        {
+            foundRewardManager.gameObject.SetActive(false);
+        }
+    }
+
+    public void ShowKetherVictory()
+    {
+        levelFinished = true;
+        SetAllEndPanelsActive(false);
+
+        if (ketherVictoryPanel != null)
+        {
+            ketherVictoryPanel.SetActive(true);
+        }
+    }
+
+    public void ShowDaatVictory()
+    {
+        levelFinished = true;
+        SetAllEndPanelsActive(false);
+
+        if (IsInDaat())
+        {
+            DisableRewardManager();
+        }
+
+        if (daatVictoryPanel != null)
+        {
+            daatVictoryPanel.SetActive(true);
+        }
+        else if (ketherVictoryPanel != null)
+        {
+            ketherVictoryPanel.SetActive(true);
+        }
+    }
+
+    private void SetAllEndPanelsActive(bool active)
+    {
+        if (gameOverPanel != null) gameOverPanel.SetActive(active);
+        if (ketherVictoryPanel != null) ketherVictoryPanel.SetActive(active);
+        if (daatVictoryPanel != null) daatVictoryPanel.SetActive(active);
+        if (daatGameOverPanel != null) daatGameOverPanel.SetActive(active);
+    }
+
+    private bool IsInDaat()
+    {
+        if (forceDaatMode)
+        {
+            return true;
+        }
+
+        if (MapManager.Instance != null &&
+            MapManager.Instance.currentNode != null)
+        {
+            MapNode selectedNode = MapManager.Instance.currentNode;
+
+            bool isDaat =
+                selectedNode.type == NodeType.DaatSecret ||
+                selectedNode.sephiraNumber == 0;
+
+            Debug.Log(
+                $"Current Sephirot: {selectedNode.nodeName} | Is Da'at: {isDaat}"
+            );
+
+            return isDaat;
+        }
+
+        Debug.LogWarning(
+            "GameManager: No current Sephirot node found in MapManager!"
+        );
+
+        if (treatActiveSceneAsDaatIfNamedDaat)
+        {
+            string sceneName =
+                SceneManager.GetActiveScene().name.ToLowerInvariant();
+
+            return sceneName.Contains("daat") ||
+                   sceneName.Contains("da'at");
+        }
+
+        return false;
+    }
+
+    private bool IsInKether()
+    {
+        if (MapManager.Instance != null &&
+            MapManager.Instance.currentNode != null)
+        {
+            MapNode selectedNode = MapManager.Instance.currentNode;
+
+            bool isKether =
+                selectedNode.type == NodeType.Keter ||
+                selectedNode.sephiraNumber == 1;
+
+            Debug.Log(
+                $"Current Sephirot: {selectedNode.nodeName} | Is Kether: {isKether}"
+            );
+
+            return isKether;
+        }
+
+        Debug.LogWarning(
+            "GameManager: No current Sephirot node found in MapManager!"
+        );
+
+        return false;
     }
 
     public void RetryGame()
@@ -125,7 +315,7 @@ public class GameManager : MonoBehaviour
         {
             BulletInventory.Instance.ResetChamberToDefault();
         }
-        
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -135,6 +325,7 @@ public class GameManager : MonoBehaviour
         {
             BulletInventory.Instance.ResetChamberToDefault();
         }
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

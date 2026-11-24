@@ -18,13 +18,11 @@ public class MapNodeButton : MonoBehaviour
 
         bool isCurrent = (node == MapManager.Instance.currentNode);
         
-        // A node is selectable if it's unlocked (or if no current node is selected yet at the start)
-        bool isSelectable = node.isUnlocked && !isCurrent;
+                bool isSelectable = node.isUnlocked && !isCurrent;
         if (node.isCompleted)
         {
             nodeImage.color = Color.blue;
-            buttonComponent.interactable = MapManager.debugUnlockAllPending; // Locked during normal runs, clickable in debug mode
-        }
+            buttonComponent.interactable = MapManager.debugUnlockAllPending;         }
 
         if (buttonComponent != null)
         {
@@ -36,14 +34,10 @@ public class MapNodeButton : MonoBehaviour
         if (nodeImage != null)
         {
             if (isCurrent) 
-                nodeImage.color = Color.yellow; // Active room you are on
-            else if (node.isCompleted)
-                nodeImage.color = Color.blue;   // Beaten nodes
-            else if (node.isUnlocked) 
-                nodeImage.color = Color.green;  // Unlocked / Debug test available
-            else 
-                nodeImage.color = Color.gray;   // Locked
-        }
+                nodeImage.color = Color.yellow;             else if (node.isCompleted)
+                nodeImage.color = Color.blue;               else if (node.isUnlocked) 
+                nodeImage.color = Color.green;              else 
+                nodeImage.color = Color.gray;           }
         
     }
 

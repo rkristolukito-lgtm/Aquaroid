@@ -3,12 +3,12 @@ using UnityEngine;
 public class BulletBehavior : MonoBehaviour
 {
     public BulletType type;
+    public int damage = 1;
     public float bulletLifetime = 3f;
     public float explosionRadius = 2f;
     public LayerMask enemyLayer;
 
-    private bool hasSplit = false; // Prevents recursive or double-triggering
-
+    private bool hasSplit = false; 
     void Awake()
     {
         Destroy(gameObject, bulletLifetime);
@@ -31,43 +31,66 @@ public class BulletBehavior : MonoBehaviour
         Destroy(gameObject);
     }
 
+    private void ApplyDirectDamage(Collider2D target)
+    {
+        if (target == null) return;
+
+        SnakeSegment snakeSegment = target.GetComponent<SnakeSegment>() ?? target.GetComponentInParent<SnakeSegment>();
+        if (snakeSegment != null)
+        {
+            snakeSegment.TakeDamage(damage);
+            return;
+        }
+
+        MidTierEnemy midTier = target.GetComponent<MidTierEnemy>() ?? target.GetComponentInParent<MidTierEnemy>();
+        if (midTier != null)
+        {
+            midTier.TakeDamage(damage);
+            return;
+        }
+
+        Enemy basicEnemy = target.GetComponent<Enemy>() ?? target.GetComponentInParent<Enemy>();
+        if (basicEnemy != null)
+        {
+            basicEnemy.TakeDamage(damage);
+            return;
+        }
+
+        EliteEnemy elite = target.GetComponent<EliteEnemy>() ?? target.GetComponentInParent<EliteEnemy>();
+        if (elite != null)
+        {
+            elite.Die();
+        }
+    }
+
     void SplitBullet()
     {
         if (hasSplit) return;
         hasSplit = true;
 
-        float splitAngle = 20f; // Angle offset for the two split bullets
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        float splitAngle = 20f;         Rigidbody2D rb = GetComponent<Rigidbody2D>();
 
-        // Get current velocity, or fallback to transform.up if physics hasn't initialized velocity yet
-        Vector2 currentVelocity = rb != null && rb.linearVelocity != Vector2.zero ? rb.linearVelocity : transform.up * 10f;
+                Vector2 currentVelocity = rb != null && rb.linearVelocity != Vector2.zero ? rb.linearVelocity : transform.up * 10f;
         float currentSpeed = currentVelocity.magnitude;
 
-        // Convert velocity to an angle in degrees
-        float baseAngle = Mathf.Atan2(currentVelocity.y, currentVelocity.x) * Mathf.Rad2Deg;
+                float baseAngle = Mathf.Atan2(currentVelocity.y, currentVelocity.x) * Mathf.Rad2Deg;
 
-        // Spawn two split bullets angled relative to the original flight direction
-        for (int i = -1; i <= 1; i += 2)
+                for (int i = -1; i <= 1; i += 2)
         {
-            // Calculate offset angle for left (-20) and right (+20) spreads
-            float skewedAngle = baseAngle + (i * splitAngle);
-            Quaternion rotation = Quaternion.Euler(0, 0, skewedAngle - 90f); // -90 offset if your bullet sprite faces "up"
-
+                        float skewedAngle = baseAngle + (i * splitAngle);
+            Quaternion rotation = Quaternion.Euler(0, 0, skewedAngle - 90f); 
             GameObject splitObj = Instantiate(gameObject, transform.position, rotation);
 
-            // Scale down the split bullets to make them look "smaller"
-            splitObj.transform.localScale = transform.localScale * 0.7f;
+                        splitObj.transform.localScale = transform.localScale * 0.7f;
 
-            // Configure the split clone
-            BulletBehavior childBehavior = splitObj.GetComponent<BulletBehavior>();
+                        BulletBehavior childBehavior = splitObj.GetComponent<BulletBehavior>();
             if (childBehavior != null)
             {
-                childBehavior.type = BulletType.Standard; // Downgrade so they don't loop-split infinitely
+                childBehavior.type = BulletType.Standard;                 childBehavior.damage = damage;
                 childBehavior.hasSplit = true;
             }
 
-            // Apply velocity along the new angled direction while preserving speed
-            Rigidbody2D childRb = splitObj.GetComponent<Rigidbody2D>();
+                        Rigidbody2D childRb = splitObj.GetComponent<Rigidbody2D>();
             if (childRb != null)
             {
                 Vector2 skewedDirection = new Vector2(Mathf.Cos(skewedAngle * Mathf.Deg2Rad), Mathf.Sin(skewedAngle * Mathf.Deg2Rad));
@@ -110,28 +133,28 @@ public class BulletBehavior : MonoBehaviour
 
             if (hit.CompareTag("Enemy"))
             {
-                Enemy basicEnemy = hit.GetComponent<Enemy>();
+                Enemy basicEnemy = hit.GetComponent<Enemy>() ?? hit.GetComponentInParent<Enemy>();
                 if (basicEnemy != null)
                 {
                     basicEnemy.TakeDamage(1);
                     continue;
                 }
 
-                MidTierEnemy midTier = hit.GetComponent<MidTierEnemy>();
+                MidTierEnemy midTier = hit.GetComponent<MidTierEnemy>() ?? hit.GetComponentInParent<MidTierEnemy>();
                 if (midTier != null)
                 {
                     midTier.TakeDamage(1);
                     continue;
                 }
 
-                SnakeSegment snakeSegment = hit.GetComponent<SnakeSegment>();
+                SnakeSegment snakeSegment = hit.GetComponent<SnakeSegment>() ?? hit.GetComponentInParent<SnakeSegment>();
                 if (snakeSegment != null)
                 {
                     snakeSegment.TakeDamage(1);
                     continue;
                 }
 
-                EliteEnemy elite = hit.GetComponent<EliteEnemy>();
+                EliteEnemy elite = hit.GetComponent<EliteEnemy>() ?? hit.GetComponentInParent<EliteEnemy>();
                 if (elite != null)
                 {
                     elite.Die();
@@ -143,26 +166,16 @@ public class BulletBehavior : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // Ignore shield objects completely so bullets don't treat them like a direct enemy body hit
-        if (collision.CompareTag("Shield")) return;
+                if (collision.CompareTag("Shield")) return;
 
-        if (type != BulletType.Shockwave)
+        if (collision.CompareTag("Enemy"))
         {
-            if (collision.CompareTag("Enemy"))
-            {
-                OnImpact(transform.position);
-            }
+            ApplyDirectDamage(collision);
+            OnImpact(transform.position);
         }
-        else
+        else if (type == BulletType.Shockwave && collision.CompareTag("Projectile"))
         {
-            if (collision.CompareTag("Enemy"))
-            {
-                OnImpact(transform.position);
-            }
-            else if (collision.CompareTag("Projectile"))
-            {
-                Destroy(collision.gameObject);
-            }
+            Destroy(collision.gameObject);
         }
     }
 }

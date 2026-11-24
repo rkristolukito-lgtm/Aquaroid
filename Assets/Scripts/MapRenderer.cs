@@ -7,8 +7,7 @@ public class MapRenderer : MonoBehaviour
     public GameObject nodeButtonPrefab; 
     public Transform mapPanelContainer; 
 
-    // Use OnEnable instead of Start so it refreshes every time you return to the map scene
-    void OnEnable()
+        void OnEnable()
     {
         RenderMap();
     }
