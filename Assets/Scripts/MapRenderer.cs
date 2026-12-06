@@ -4,10 +4,11 @@ using TMPro;
 
 public class MapRenderer : MonoBehaviour
 {
-    public GameObject nodeButtonPrefab; 
-    public Transform mapPanelContainer; 
+    public GameObject nodeButtonPrefab;
+    public Transform mapPanelContainer;
+    public Vector2 positionMultiplier = new Vector2(1.6f, 1.6f);
 
-        void OnEnable()
+    void OnEnable()
     {
         RenderMap();
     }
@@ -28,7 +29,7 @@ public class MapRenderer : MonoBehaviour
 
             GameObject btnObj = Instantiate(nodeButtonPrefab, mapPanelContainer);
             RectTransform rect = btnObj.GetComponent<RectTransform>();
-            rect.anchoredPosition = node.uiPosition;
+            rect.anchoredPosition = Vector2.Scale(node.uiPosition, positionMultiplier);
 
             MapNodeButton nodeButton = btnObj.GetComponent<MapNodeButton>();
             if (nodeButton != null)
@@ -38,11 +39,12 @@ public class MapRenderer : MonoBehaviour
             else
             {
                 TextMeshProUGUI txt = btnObj.GetComponentInChildren<TextMeshProUGUI>();
-                if (txt != null) txt.text = node.nodeName.Split(' ')[0]; 
+                if (txt != null) txt.text = node.nodeName.Split(' ')[0];
 
                 Button btn = btnObj.GetComponent<Button>();
                 MapNode capturedNode = node;
-                btn.onClick.AddListener(() => {
+                btn.onClick.AddListener(() =>
+                {
                     MapManager.Instance.SelectNode(capturedNode);
                 });
             }

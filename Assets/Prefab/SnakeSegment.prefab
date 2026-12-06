@@ -188,7 +188,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SnakeSegment
   health: 3
   segmentIndex: 0
-  bossController: {fileID: 0}
+  bossController: {fileID: 2311199650050488829, guid: 5f7abe4682e9d8540ae6953416311fe9, type: 3}
+  onlyHeadTakesDamage: 1
   bossProjectilePrefab: {fileID: 2401164100363009455, guid: 9c9cbaec84dc49b45a7eef2923cde893, type: 3}
   fireRate: 2
   bodySprite: {fileID: 2747690628134850419, guid: 16037dbd798344f57a526d53d48f5ead, type: 3}
@@ -199,3 +200,6 @@ MonoBehaviour:
   overrideColliderOnLead: 0
   headColliderScale: {x: 1, y: 1}
   headColliderOffset: {x: 0, y: 0}
+  hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
+  hitFlashDuration: 0.1
+  destroyedParticles: {fileID: 3474091170273161362, guid: ea2f5cb2829c2734ba186feab9fb50af, type: 3}

@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class BossProjectile : MonoBehaviour
 {
-    [SerializeField] private float speed = 8f;
-    [SerializeField] private float lifetime = 2f;
+    [SerializeField] private float speed = 2f;
+    [SerializeField] private float lifetime = 0.25f;
 
     private Rigidbody2D rb;
     private Vector2 lastVelocity;

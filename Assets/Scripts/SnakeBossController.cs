@@ -16,7 +16,7 @@ public class SnakeBossController : MonoBehaviour
 
         private Vector2 currentWanderTarget;
     private float wanderTimer = 0f;
-    private float wanderInterval = 3f;     private bool defeatReported = false;
+    private float wanderInterval = 5f;     private bool defeatReported = false;
 
     void Start()
     {

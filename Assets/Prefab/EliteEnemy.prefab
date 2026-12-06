@@ -108,11 +108,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteEnemy
   health: 4
   gameManager: {fileID: 0}
-  shieldObject: {fileID: 5659354557411592398, guid: 0747774ca27b2d04da19a6f7f7197d76, type: 3}
+  shieldPrefab: {fileID: 5659354557411592398, guid: 0747774ca27b2d04da19a6f7f7197d76, type: 3}
   hasFrontalShield: 1
   enemyProjectilePrefab: {fileID: 8715408382662389223, guid: 75fc8899d37289f48a462600bb155c40, type: 3}
   turretFireRate: 1
-  shieldPrefab: {fileID: 5659354557411592398, guid: 0747774ca27b2d04da19a6f7f7197d76, type: 3}
+  destroyedParticles: {fileID: 3474091170273161362, guid: ea2f5cb2829c2734ba186feab9fb50af, type: 3}
 --- !u!50 &2476820466788670702
 Rigidbody2D:
   serializedVersion: 5

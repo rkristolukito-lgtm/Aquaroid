@@ -8,13 +8,13 @@ public class MapNode
 {
     public string nodeName;
     public NodeType type;
-    public int sephiraNumber;     
-    [System.NonSerialized] 
+    public int sephiraNumber;
+    [System.NonSerialized]
     public List<MapNode> connectedNextNodes = new List<MapNode>();
-    
+
     public bool isCompleted;
     public bool isUnlocked;
-    public Vector2 uiPosition; 
+    public Vector2 uiPosition;
 }
 
 public class MapManager : MonoBehaviour
@@ -23,26 +23,28 @@ public class MapManager : MonoBehaviour
 
     [System.NonSerialized]
     public List<MapNode> allNodes = new List<MapNode>();
-    
+    [Header("Map Layout Spacing")]
+    public Vector2 nodePositionScale = new Vector2(1.25f, 1.25f);
+
     [System.NonSerialized]
     public MapNode currentNode;
 
-        public List<int> visitedPath = new List<int>();
-    
+    public List<int> visitedPath = new List<int>();
+
     public bool daatUnlocked = false;
 
-        public static bool debugUnlockAllPending = false;
+    public static bool debugUnlockAllPending = false;
 
     void Awake()
     {
-        if (Instance == null) 
-        { 
-            Instance = this; 
-            DontDestroyOnLoad(gameObject); 
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
         }
-        else 
-        { 
-            Destroy(gameObject); 
+        else
+        {
+            Destroy(gameObject);
         }
     }
 
@@ -56,45 +58,45 @@ public class MapManager : MonoBehaviour
         allNodes.Clear();
         visitedPath.Clear();
 
-                MapNode malkuth   = new MapNode { nodeName = "10. Malkuth", type = NodeType.Malkhut, sephiraNumber = 10, isUnlocked = true, uiPosition = new Vector2(0, -360) };
-        MapNode yesod     = new MapNode { nodeName = "9. Yesod",    type = NodeType.Yesod,   sephiraNumber = 9,  isUnlocked = false, uiPosition = new Vector2(0, -280) };
-        MapNode hod       = new MapNode { nodeName = "8. Hod",      type = NodeType.HodNezach, sephiraNumber = 8, uiPosition = new Vector2(-140, -180) };
-        MapNode netzach   = new MapNode { nodeName = "7. Netzach",  type = NodeType.HodNezach, sephiraNumber = 7, uiPosition = new Vector2(140, -180) };
-        MapNode tiphareth = new MapNode { nodeName = "6. Tiphareth", type = NodeType.Tiferet, sephiraNumber = 6, uiPosition = new Vector2(0, -80) };
-        MapNode geburah   = new MapNode { nodeName = "5. Geburah",  type = NodeType.GevurahHesed, sephiraNumber = 5, uiPosition = new Vector2(-140, 20) };
-        MapNode chesed    = new MapNode { nodeName = "4. Chesed",   type = NodeType.GevurahHesed, sephiraNumber = 4, uiPosition = new Vector2(140, 20) };
-        
-                MapNode daat      = new MapNode { nodeName = "11. Da'at (Abyss)", type = NodeType.DaatSecret, sephiraNumber = 0, uiPosition = new Vector2(0, 120) };
-        
-        MapNode binah     = new MapNode { nodeName = "3. Binah",    type = NodeType.BinahHochmah, sephiraNumber = 3, uiPosition = new Vector2(-140, 220) };
-        MapNode chokhmah  = new MapNode { nodeName = "2. Chokhmah", type = NodeType.BinahHochmah, sephiraNumber = 2, uiPosition = new Vector2(140, 220) };
-        MapNode kether    = new MapNode { nodeName = "1. Kether",   type = NodeType.Keter,   sephiraNumber = 1, uiPosition = new Vector2(0, 320) };
+        MapNode malkuth   = new MapNode { nodeName = "Malkuth", type = NodeType.Malkhut, sephiraNumber = 10, isUnlocked = true, uiPosition = Vector2.Scale(new Vector2(0, -400), nodePositionScale) };
+MapNode yesod     = new MapNode { nodeName = "Yesod",    type = NodeType.Yesod,   sephiraNumber = 9,  isUnlocked = false, uiPosition = Vector2.Scale(new Vector2(0, -240), nodePositionScale) };
+        MapNode hod = new MapNode { nodeName = "Hod", type = NodeType.HodNezach, sephiraNumber = 8, uiPosition = Vector2.Scale(new Vector2(-140, -140), nodePositionScale) };
+        MapNode netzach = new MapNode { nodeName = "Netzach", type = NodeType.HodNezach, sephiraNumber = 7, uiPosition = Vector2.Scale(new Vector2(140, -140), nodePositionScale) };
+        MapNode tiphareth = new MapNode { nodeName = "Tiphareth", type = NodeType.Tiferet, sephiraNumber = 6, uiPosition = Vector2.Scale(new Vector2(0, -40), nodePositionScale) };
+        MapNode geburah = new MapNode { nodeName = "Geburah", type = NodeType.GevurahHesed, sephiraNumber = 5, uiPosition = Vector2.Scale(new Vector2(-140, 80), nodePositionScale) };
+        MapNode chesed = new MapNode { nodeName = "Chesed", type = NodeType.GevurahHesed, sephiraNumber = 4, uiPosition = Vector2.Scale(new Vector2(140, 80), nodePositionScale) };
 
-                malkuth.connectedNextNodes.Add(yesod);
+        MapNode daat = new MapNode { nodeName = "Da'at", type = NodeType.DaatSecret, sephiraNumber = 0, uiPosition = Vector2.Scale(new Vector2(0, 180), nodePositionScale) };
+
+        MapNode binah = new MapNode { nodeName = "Binah", type = NodeType.BinahHochmah, sephiraNumber = 3, uiPosition = Vector2.Scale(new Vector2(-140, 300), nodePositionScale) };
+        MapNode chokhmah = new MapNode { nodeName = "Chokhmah", type = NodeType.BinahHochmah, sephiraNumber = 2, uiPosition = Vector2.Scale(new Vector2(140, 300), nodePositionScale) };
+        MapNode kether = new MapNode { nodeName = "Kether", type = NodeType.Keter, sephiraNumber = 1, uiPosition = Vector2.Scale(new Vector2(0, 400), nodePositionScale) };
         
+        malkuth.connectedNextNodes.Add(yesod);
+
         yesod.connectedNextNodes.Add(hod);
         yesod.connectedNextNodes.Add(netzach);
-        
-        hod.connectedNextNodes.Add(netzach); 
+
+        hod.connectedNextNodes.Add(netzach);
         hod.connectedNextNodes.Add(tiphareth);
-        
+
         netzach.connectedNextNodes.Add(tiphareth);
-        
+
         tiphareth.connectedNextNodes.Add(geburah);
         tiphareth.connectedNextNodes.Add(chesed);
 
-        geburah.connectedNextNodes.Add(chesed); 
+        geburah.connectedNextNodes.Add(chesed);
         geburah.connectedNextNodes.Add(binah);
 
         chesed.connectedNextNodes.Add(binah);
         chesed.connectedNextNodes.Add(chokhmah);
 
-        binah.connectedNextNodes.Add(chokhmah); 
+        binah.connectedNextNodes.Add(chokhmah);
         binah.connectedNextNodes.Add(kether);
 
         chokhmah.connectedNextNodes.Add(kether);
 
-                if (daatUnlocked || debugUnlockAllPending)
+        if (daatUnlocked || debugUnlockAllPending)
         {
             if (!kether.connectedNextNodes.Contains(daat))
             {
@@ -103,8 +105,8 @@ public class MapManager : MonoBehaviour
         }
 
         allNodes.AddRange(new MapNode[] { malkuth, yesod, hod, netzach, tiphareth, geburah, chesed, daat, binah, chokhmah, kether });
-        
-                if (debugUnlockAllPending)
+
+        if (debugUnlockAllPending)
         {
             daatUnlocked = true;
             foreach (var node in allNodes)
@@ -112,22 +114,22 @@ public class MapManager : MonoBehaviour
                 node.isUnlocked = true;
             }
             currentNode = null;
-            Debug.Log("DEBUG: All nodes forced unlocked during map generation.");
+            
         }
         else
         {
-                        currentNode = null; 
+            currentNode = null;
         }
     }
 
     public void SelectNode(MapNode nextNode)
     {
-                if (nextNode.isCompleted && !debugUnlockAllPending)
+        if (nextNode.isCompleted && !debugUnlockAllPending)
         {
             return;
         }
 
-                if (debugUnlockAllPending || (currentNode == null && nextNode.isUnlocked))
+        if (debugUnlockAllPending || (currentNode == null && nextNode.isUnlocked))
         {
             currentNode = nextNode;
             visitedPath.Add(nextNode.sephiraNumber);
@@ -135,28 +137,29 @@ public class MapManager : MonoBehaviour
             return;
         }
 
-                if (currentNode != null && (currentNode.connectedNextNodes.Contains(nextNode) || nextNode.isUnlocked))
+        if (currentNode != null && (currentNode.connectedNextNodes.Contains(nextNode) || nextNode.isUnlocked))
         {
             currentNode = nextNode;
-            visitedPath.Add(nextNode.sephiraNumber); 
+            visitedPath.Add(nextNode.sephiraNumber);
             LoadSceneForNodeType(nextNode.type);
         }
     }
 
-        public void CompleteCurrentNode()
+    public void CompleteCurrentNode()
     {
         if (currentNode != null)
         {
             currentNode.isCompleted = true;
-            currentNode.isUnlocked = false; 
-                        foreach (var nextNode in currentNode.connectedNextNodes)
+            currentNode.isUnlocked = false;
+            foreach (var nextNode in currentNode.connectedNextNodes)
             {
-                if (!nextNode.isCompleted)                 {
+                if (!nextNode.isCompleted)
+                {
                     nextNode.isUnlocked = true;
                 }
             }
 
-                        if (currentNode.type == NodeType.Keter || currentNode.sephiraNumber == 1)
+            if (currentNode.type == NodeType.Keter || currentNode.sephiraNumber == 1)
             {
                 if (CheckLightningPathCondition())
                 {
@@ -201,7 +204,7 @@ public class MapManager : MonoBehaviour
 
     void LoadSceneForNodeType(NodeType type)
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("CombatRoomScene"); 
+        UnityEngine.SceneManagement.SceneManager.LoadScene("CombatRoomScene");
     }
 
     public void ResetRunPath()

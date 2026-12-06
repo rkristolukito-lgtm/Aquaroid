@@ -15,6 +15,7 @@ public class EliteEnemy : MonoBehaviour
     private Rigidbody2D rb;
     private bool isDead = false;
     private bool isShieldBroken = false;
+    public ParticleSystem destroyedParticles;
 
     void Start()
     {
@@ -126,6 +127,10 @@ public class EliteEnemy : MonoBehaviour
             {
                 gameManager.NotifyEnemyDefeated();
             }
+        }
+        if (destroyedParticles != null)
+        {
+            Instantiate(destroyedParticles, transform.position, Quaternion.identity);
         }
 
         Destroy(gameObject);

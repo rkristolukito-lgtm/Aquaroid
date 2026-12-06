@@ -39,6 +39,8 @@ public class SnakeSegment : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Rigidbody2D rb;
     private PolygonCollider2D polyCollider;
+    
+    public ParticleSystem destroyedParticles;
 
     private Vector2[][] defaultPaths;
     private Vector2 defaultColliderOffset;
@@ -305,6 +307,10 @@ public class SnakeSegment : MonoBehaviour
         if (bossController != null)
         {
             bossController.SendMessage("OnSegmentDestroyed", this, SendMessageOptions.DontRequireReceiver);
+        }
+        if (destroyedParticles != null)
+        {
+            Instantiate(destroyedParticles, transform.position, Quaternion.identity);
         }
 
         Destroy(gameObject);

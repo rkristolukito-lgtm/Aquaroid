@@ -93,9 +93,6 @@ public class GameManager : MonoBehaviour
             ShowDaatVictory();
             return;
         }
-
-        Debug.Log("Room cleared! Opening reward screen.");
-
         
         if (IsInKether())
         {
@@ -161,7 +158,6 @@ public class GameManager : MonoBehaviour
                 gameOverPanel.SetActive(false);
             }
 
-            Debug.Log("Player Died in Da'at - Showing Da'at Game Over Screen");
             if (daatGameOverPanel != null)
             {
                 daatGameOverPanel.SetActive(true);
@@ -311,11 +307,6 @@ public class GameManager : MonoBehaviour
 
     public void RetryGame()
     {
-        if (BulletInventory.Instance != null)
-        {
-            BulletInventory.Instance.ResetChamberToDefault();
-        }
-
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

@@ -169,3 +169,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b2f2b7232cd6b243b79ca46d6ade677, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossProjectile
+  speed: 2
+  lifetime: 4

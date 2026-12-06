@@ -112,8 +112,9 @@ MonoBehaviour:
   ramTriggerDistance: 6
   ramCooldown: 3
   damagedColor: {r: 1, g: 0, b: 0, a: 1}
-  destroyedParticles: {fileID: 0}
+  destroyedParticles: {fileID: 3474091170273161362, guid: ea2f5cb2829c2734ba186feab9fb50af, type: 3}
   gameManager: {fileID: 0}
+  hitInvulnerabilityDuration: 0.1
 --- !u!50 &-1074633939208429839
 Rigidbody2D:
   serializedVersion: 5
